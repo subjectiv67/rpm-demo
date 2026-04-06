@@ -43,7 +43,7 @@ export default function Today() {
       {/* Header */}
       <div className="mb-6">
         <p className="text-warm-grey text-sm">{greeting}</p>
-        <h1 className="font-heading text-3xl font-bold text-charcoal">Mark.</h1>
+        <h1 className="font-heading text-3xl font-bold text-charcoal">Alex.</h1>
         <p className="text-warm-grey text-xs mt-1">{today}</p>
       </div>
 
