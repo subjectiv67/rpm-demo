@@ -4,9 +4,10 @@ import { getDailyQuote } from '../lib/quotes'
 import { PROTECTED_ACTIVITIES } from '../lib/seedData'
 import { Sun, Moon, CheckCircle2, Circle } from 'lucide-react'
 import CoachBubble from '../components/CoachBubble'
+import DayPlanner from '../components/DayPlanner'
 
 export default function Today() {
-  const { config, todayCheckin, saveCheckin, loading } = useApp()
+  const { config, todayCheckin, saveCheckin, loading, dayBlocks, updateDayBlocks, todayStr } = useApp()
   const navigate = useNavigate()
   const quote = getDailyQuote()
   const now = new Date()
@@ -116,6 +117,18 @@ export default function Today() {
               )
             })}
           </div>
+        </div>
+      )}
+
+      {/* Day Planner */}
+      {hasMorning && (
+        <div className="mb-5">
+          <DayPlanner
+            actions={[todayCheckin?.action1, todayCheckin?.action2, todayCheckin?.action3].filter(Boolean)}
+            blocks={dayBlocks}
+            onBlocksChange={updateDayBlocks}
+            dateStr={todayStr()}
+          />
         </div>
       )}
 

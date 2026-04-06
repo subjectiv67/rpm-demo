@@ -40,7 +40,19 @@ export function AppProvider({ children }) {
   const [config, setConfig] = useState(DEFAULT_CONFIG)
   const [todayCheckin, setTodayCheckin] = useState(null)
   const [checkinHistory, setCheckinHistory] = useState([])
+  const [dayBlocks, setDayBlocks] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`rpm-blocks-${todayStr()}`)
+      return saved ? JSON.parse(saved) : []
+    } catch { return [] }
+  })
   const [loading, setLoading] = useState(true)
+
+  // Persist day blocks to localStorage
+  const updateDayBlocks = useCallback((blocks) => {
+    setDayBlocks(blocks)
+    localStorage.setItem(`rpm-blocks-${todayStr()}`, JSON.stringify(blocks))
+  }, [])
 
   // Load data
   useEffect(() => {
@@ -203,6 +215,8 @@ export function AppProvider({ children }) {
     todayCheckin,
     checkinHistory,
     loading,
+    dayBlocks,
+    updateDayBlocks,
     saveCheckin,
     updateCategory,
     updateMapActions,
