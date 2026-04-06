@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FDF6ED;
+  --color-warm-white: #FFFBF5;
+  --color-amber: #E8A838;
+  --color-amber-dark: #C4861A;
+  --color-rust: #C4522A;
+  --color-forest: #2D5A3D;
+  --color-forest-light: #4A8A5D;
+  --color-charcoal: #1A1A1A;
+  --color-warm-grey: #6B6560;
+  --color-light-grey: #E8E0D5;
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  font-family: var(--font-body);
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* Smooth page transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+/* Status light pulse */
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 138, 93, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(74, 138, 93, 0); }
+}
+.status-green { animation: pulse-green 2s infinite; }
+
+/* Coach message bubble */
+.coach-bubble {
+  background: linear-gradient(135deg, var(--color-warm-white) 0%, #FFF8EE 100%);
+  border-left: 3px solid var(--color-amber);
+}
