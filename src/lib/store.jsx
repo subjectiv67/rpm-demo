@@ -21,17 +21,17 @@ const DEFAULT_CONFIG = {
   weekly_notes: '',
   weekly_priorities: JSON.stringify([
     'Complete morning RPM check-in every day this week',
-    'Progress Havas legal preparation',
-    'Three career outreach actions',
-    'Quality time with James and Audrey',
-    'Attend all protected activities',
+    '3 investor meetings booked and prepped',
+    'CTO candidate pipeline — 5 new conversations',
+    'Ship enterprise tier billing integration',
+    'Date night with Sam — protected, non-negotiable',
   ]),
   ninety_day_focus: JSON.stringify([
-    'Havas settlement agreed or clear tribunal strategy',
-    'Career target list built and active networking underway',
-    'Financial snapshot complete with advisor engaged',
-    'Book structure defined and writing rhythm established',
-    'RPM system fully integrated as daily habit',
+    'Series A term sheet signed with tier-one lead',
+    'CTO hired and onboarded into the team',
+    'MRR from $80K to $120K with enterprise tier live',
+    'Team hiring plan executed — 3 key roles filled',
+    'RPM system fully integrated as daily operating rhythm',
   ]),
 }
 
