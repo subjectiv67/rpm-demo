@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { Clock, Plus, X, Calendar as CalIcon, GripVertical } from 'lucide-react'
+import { Clock, Plus, X, Calendar as CalIcon, Download } from 'lucide-react'
 
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6) // 6am to 9pm
 const HOUR_HEIGHT = 60 // px per hour
@@ -18,7 +18,7 @@ function minutesToLabel(mins) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
-function generateICS(block, dateStr) {
+function blockToICSEvent(block, dateStr) {
   const date = new Date(dateStr + 'T00:00:00')
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -29,25 +29,44 @@ function generateICS(block, dateStr) {
   const endH = String(Math.floor(block.endMin / 60)).padStart(2, '0')
   const endM = String(block.endMin % 60).padStart(2, '0')
 
-  const ics = `BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//RPM Life//EN
-BEGIN:VEVENT
+  return `BEGIN:VEVENT
 DTSTART:${year}${month}${day}T${startH}${startM}00
 DTEND:${year}${month}${day}T${endH}${endM}00
 SUMMARY:${block.title}
 DESCRIPTION:RPM Must-Do Action${block.category ? ' — ' + block.category : ''}
 STATUS:CONFIRMED
-END:VEVENT
-END:VCALENDAR`
+UID:rpm-${block.id}-${dateStr}@rpmlife
+END:VEVENT`
+}
 
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
+function downloadICS(content, filename) {
+  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `rpm-action-${block.title.slice(0, 20).replace(/\s+/g, '-')}.ics`
+  a.download = filename
   a.click()
   URL.revokeObjectURL(url)
+}
+
+function exportSingleBlock(block, dateStr) {
+  const ics = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RPM Life//EN
+${blockToICSEvent(block, dateStr)}
+END:VCALENDAR`
+  downloadICS(ics, `rpm-${block.title.slice(0, 20).replace(/\s+/g, '-')}.ics`)
+}
+
+function exportAllBlocks(blocks, dateStr) {
+  if (!blocks.length) return
+  const events = blocks.map(b => blockToICSEvent(b, dateStr)).join('\n')
+  const ics = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RPM Life//EN
+${events}
+END:VCALENDAR`
+  downloadICS(ics, `rpm-day-plan-${dateStr}.ics`)
 }
 
 const BLOCK_COLORS = [
@@ -84,7 +103,7 @@ export default function DayPlanner({ actions, onBlocksChange, blocks, dateStr })
   }
 
   function addActionAsBlock(action, index) {
-    const startMin = (8 + index * 2) * 60 // Space them out: 8am, 10am, 12pm
+    const startMin = (8 + index * 2) * 60
     const block = {
       id: `action-${Date.now()}-${index}`,
       title: action,
@@ -108,12 +127,23 @@ export default function DayPlanner({ actions, onBlocksChange, blocks, dateStr })
           <Clock size={16} className="text-amber" />
           <p className="text-amber-dark text-[10px] font-semibold uppercase tracking-widest">Day Planner</p>
         </div>
-        <button
-          onClick={() => setShowAdd(true)}
-          className="flex items-center gap-1 text-amber-dark text-xs font-medium hover:text-amber"
-        >
-          <Plus size={14} /> Add Block
-        </button>
+        <div className="flex items-center gap-3">
+          {blocks.length > 0 && (
+            <button
+              onClick={() => exportAllBlocks(blocks, dateStr)}
+              className="flex items-center gap-1 text-forest text-xs font-medium hover:text-forest-light"
+              title="Add all to calendar"
+            >
+              <Download size={13} /> Export All
+            </button>
+          )}
+          <button
+            onClick={() => setShowAdd(true)}
+            className="flex items-center gap-1 text-amber-dark text-xs font-medium hover:text-amber"
+          >
+            <Plus size={14} /> Add Block
+          </button>
+        </div>
       </div>
 
       {/* Quick-add actions */}
@@ -238,7 +268,7 @@ export default function DayPlanner({ actions, onBlocksChange, blocks, dateStr })
                 className={`absolute left-12 right-2 rounded-lg ${color.bg} border-l-3 ${color.border} px-2.5 py-1.5 z-10 overflow-hidden`}
                 style={{ top, height: Math.max(height, 28) }}
               >
-                <div className="flex items-start justify-between gap-1">
+                <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <p className={`text-xs font-medium ${color.text} truncate`}>{block.title}</p>
                     <p className="text-[10px] text-warm-grey">
@@ -246,19 +276,20 @@ export default function DayPlanner({ actions, onBlocksChange, blocks, dateStr })
                       {block.category ? ` · ${block.category}` : ''}
                     </p>
                   </div>
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 mt-0.5">
                     <button
-                      onClick={() => generateICS(block, dateStr)}
-                      className="p-0.5 text-warm-grey hover:text-amber-dark"
+                      onClick={() => exportSingleBlock(block, dateStr)}
+                      className="p-1 text-warm-grey hover:text-amber-dark rounded"
                       title="Add to Calendar"
                     >
-                      <CalIcon size={12} />
+                      <CalIcon size={14} />
                     </button>
                     <button
                       onClick={() => removeBlock(block.id)}
-                      className="p-0.5 text-warm-grey hover:text-rust"
+                      className="p-1 text-warm-grey hover:text-rust rounded"
+                      title="Remove"
                     >
-                      <X size={12} />
+                      <X size={14} />
                     </button>
                   </div>
                 </div>
